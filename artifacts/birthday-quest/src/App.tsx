@@ -3,13 +3,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { HeartIcon, SparkleIcon, StarIcon, FilledStarIcon, EnvelopeIcon } from "./components/icons";
 import { Card } from "./components/ui/glass-card";
 import { Button } from "./components/ui/button";
-import { Input } from "./components/ui/input";
 import { Confetti } from "./components/confetti";
 
 interface Question {
   id: number;
   text: string;
   answer: string;
+  options: string[];
 }
 
 const QUESTIONS: Question[] = [
@@ -17,21 +17,25 @@ const QUESTIONS: Question[] = [
     id: 1,
     text: "What is the name we agreed to name our boy?",
     answer: "Rakan",
+    options: ["Rakan", "Stingo"],
   },
   {
     id: 2,
     text: "What is the one thing we always laugh about?",
     answer: "both",
+    options: ["my brother", "your sister", "both"],
   },
   {
     id: 3,
     text: "What is your last name?",
     answer: "Zerrouki",
+    options: ["Ben kharya", "Zerrouki"],
   },
   {
     id: 4,
     text: "How much do you love me on the scale of 1 to 10?",
     answer: "as much as my big nose",
+    options: ["10", "as much as my big nose"],
   },
 ];
 
@@ -45,7 +49,8 @@ function normalizeAnswer(text: string) {
 
 export default function App() {
   const [step, setStep] = useState(0); // 0 = welcome, 1-4 = questions, 5 = reveal
-  const [inputValue, setInputValue] = useState("");
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [wrongOption, setWrongOption] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [isAnimatingCorrect, setIsAnimatingCorrect] = useState(false);
   const [stars, setStars] = useState(0);
@@ -62,22 +67,24 @@ export default function App() {
   const currentQuestionIndex = step - 1;
   const currentQuestion = QUESTIONS[currentQuestionIndex];
 
-  const handleSubmit = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!inputValue.trim()) return;
+  const handleSelectOption = (option: string) => {
+    if (isAnimatingCorrect) return;
 
-    const normalizedInput = normalizeAnswer(inputValue);
+    const normalizedOption = normalizeAnswer(option);
     const normalizedTarget = normalizeAnswer(currentQuestion.answer);
 
-    if (normalizedInput === normalizedTarget) {
+    setSelectedOption(option);
+
+    if (normalizedOption === normalizedTarget) {
       // Correct!
       setErrorMsg("");
+      setWrongOption(null);
       setIsAnimatingCorrect(true);
       setStars((prev) => prev + 1);
-      
+
       setTimeout(() => {
         setIsAnimatingCorrect(false);
-        setInputValue("");
+        setSelectedOption(null);
         setStep((prev) => prev + 1);
       }, 1500);
     } else {
@@ -88,14 +95,12 @@ export default function App() {
         "Hmm, that doesn't seem right. Give it another try!",
         "Almost there, try one more time.",
       ];
+      setWrongOption(option);
       setErrorMsg(gentleMessages[Math.floor(Math.random() * gentleMessages.length)]);
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleSubmit();
+      setTimeout(() => {
+        setSelectedOption(null);
+        setWrongOption(null);
+      }, 900);
     }
   };
 
@@ -230,18 +235,31 @@ export default function App() {
               </div>
 
               <div className="space-y-4">
-                <Input
-                  type="text"
-                  placeholder="Type your answer..."
-                  value={inputValue}
-                  onChange={(e) => {
-                    setInputValue(e.target.value);
-                    if (errorMsg) setErrorMsg("");
-                  }}
-                  onKeyDown={handleKeyDown}
-                  disabled={isAnimatingCorrect}
-                  autoFocus
-                />
+                <div className="flex flex-col gap-3">
+                  {currentQuestion.options.map((option) => {
+                    const isSelected = selectedOption === option;
+                    const isWrong = wrongOption === option;
+                    return (
+                      <motion.button
+                        key={option}
+                        type="button"
+                        onClick={() => handleSelectOption(option)}
+                        disabled={isAnimatingCorrect}
+                        animate={isWrong ? { x: [0, -8, 8, -6, 6, 0] } : { x: 0 }}
+                        transition={{ duration: 0.4 }}
+                        className={`w-full text-left px-5 py-4 rounded-2xl border text-base sm:text-lg font-medium transition-colors disabled:cursor-not-allowed ${
+                          isSelected && isAnimatingCorrect
+                            ? "border-secondary bg-secondary/10 text-foreground"
+                            : isWrong
+                              ? "border-rose-300 bg-rose-50 text-rose-600"
+                              : "border-black/10 bg-white/60 text-foreground hover:border-primary/40 hover:bg-primary/5"
+                        }`}
+                      >
+                        {option}
+                      </motion.button>
+                    );
+                  })}
+                </div>
 
                 <AnimatePresence>
                   {errorMsg && (
@@ -257,14 +275,6 @@ export default function App() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-
-                <Button 
-                  onClick={() => handleSubmit()} 
-                  className="w-full"
-                  disabled={isAnimatingCorrect || !inputValue.trim()}
-                >
-                  Submit
-                </Button>
               </div>
             </Card>
           </motion.div>
