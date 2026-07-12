@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Amira's Birthday Quest"
+version = "1.0.0"
+id = "artifacts/birthday-quest"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22375
+
+[services.development]
+run = "pnpm --filter @workspace/birthday-quest run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/birthday-quest", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/birthday-quest/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22375"
+BASE_PATH = "/"
