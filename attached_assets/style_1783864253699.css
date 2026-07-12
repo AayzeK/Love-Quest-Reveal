@@ -1,0 +1,4 @@
+.page { display: none; text-align: center; padding: 50px; }
+.active { display: block; }
+body { background: #fdf6f0; font-family: sans-serif; }
+button { padding: 15px 30px; font-size: 18px; border-radius: 25px; border: none; background: #ff6f61; color: white; cursor: pointer; }
