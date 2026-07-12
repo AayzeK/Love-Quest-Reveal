@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { HeartIcon, SparkleIcon, StarIcon, FilledStarIcon, EnvelopeIcon } from "./components/icons";
+import { HeartIcon, SparkleIcon, StarIcon, FilledStarIcon, EnvelopeIcon, SpeakerOnIcon, SpeakerOffIcon } from "./components/icons";
 import { Card } from "./components/ui/glass-card";
 import { Button } from "./components/ui/button";
 import { Confetti } from "./components/confetti";
+
+const BASE = import.meta.env.BASE_URL;
 
 interface Question {
   id: number;
@@ -54,6 +56,32 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState("");
   const [isAnimatingCorrect, setIsAnimatingCorrect] = useState(false);
   const [stars, setStars] = useState(0);
+  const [isMuted, setIsMuted] = useState(false);
+
+  const musicRef = useRef<HTMLAudioElement | null>(null);
+  const chimeRef = useRef<HTMLAudioElement | null>(null);
+
+  // Set up audio elements once
+  useEffect(() => {
+    const music = new Audio(`${BASE}audio/background-music.mp3`);
+    music.loop = true;
+    music.volume = 0.25;
+    musicRef.current = music;
+
+    const chime = new Audio(`${BASE}audio/correct-chime.mp3`);
+    chime.volume = 0.6;
+    chimeRef.current = chime;
+
+    return () => {
+      music.pause();
+    };
+  }, []);
+
+  // Keep music muted state in sync
+  useEffect(() => {
+    if (musicRef.current) musicRef.current.muted = isMuted;
+    if (chimeRef.current) chimeRef.current.muted = isMuted;
+  }, [isMuted]);
 
   // Auto-scroll to top on step change for mobile
   useEffect(() => {
@@ -61,7 +89,20 @@ export default function App() {
   }, [step]);
 
   const handleStart = () => {
+    // First user gesture -- safe to start ambient music here
+    musicRef.current?.play().catch(() => {});
     setStep(1);
+  };
+
+  const toggleMute = () => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      if (!next) {
+        // Unmuting: make sure music is actually playing
+        musicRef.current?.play().catch(() => {});
+      }
+      return next;
+    });
   };
 
   const currentQuestionIndex = step - 1;
@@ -81,6 +122,10 @@ export default function App() {
       setWrongOption(null);
       setIsAnimatingCorrect(true);
       setStars((prev) => prev + 1);
+      if (chimeRef.current) {
+        chimeRef.current.currentTime = 0;
+        chimeRef.current.play().catch(() => {});
+      }
 
       setTimeout(() => {
         setIsAnimatingCorrect(false);
@@ -106,6 +151,23 @@ export default function App() {
 
   return (
     <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center p-4 sm:p-8 relative overflow-hidden">
+      {/* Sound toggle */}
+      <motion.button
+        type="button"
+        onClick={toggleMute}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.5, duration: 0.4 }}
+        aria-label={isMuted ? "Turn sound on" : "Turn sound off"}
+        className="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 w-11 h-11 rounded-full bg-white/70 backdrop-blur-sm border border-black/5 shadow-sm flex items-center justify-center text-primary hover:bg-white/90 transition-colors"
+      >
+        {isMuted ? (
+          <SpeakerOffIcon className="w-5 h-5" />
+        ) : (
+          <SpeakerOnIcon className="w-5 h-5" />
+        )}
+      </motion.button>
+
       {/* Decorative floating elements in background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
         <motion.div

@@ -66,6 +66,59 @@ export function FilledStarIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function SpeakerOnIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        d="M4 9V15H8L13 20V4L8 9H4Z"
+        fill="currentColor"
+      />
+      <path
+        d="M16.5 8.5C17.5 9.5 18 10.7 18 12C18 13.3 17.5 14.5 16.5 15.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M19 6C20.5 7.5 21.3 9.7 21.3 12C21.3 14.3 20.5 16.5 19 18"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity="0.6"
+      />
+    </svg>
+  );
+}
+
+export function SpeakerOffIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path
+        d="M4 9V15H8L13 20V4L8 9H4Z"
+        fill="currentColor"
+      />
+      <path
+        d="M16.5 9.5L20.5 13.5M20.5 9.5L16.5 13.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function EnvelopeIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg

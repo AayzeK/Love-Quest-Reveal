@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "A1bTOt6rIrTDK5Y-NyiPh"
+uri = "file://artifacts/birthday-quest/public/audio/correct-chime.mp3"
+type = "audio"
+title = "gentle correct chime"
+
+[[outputs]]
+id = "BTky5t8BZXljMnMD9w5Cl"
+uri = "file://artifacts/birthday-quest/public/audio/background-music.mp3"
+type = "audio"
+title = "romantic soothing loop"
