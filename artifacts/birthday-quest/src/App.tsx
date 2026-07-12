@@ -39,6 +39,42 @@ const QUESTIONS: Question[] = [
     answer: "as much as my big nose",
     options: ["10", "as much as my big nose"],
   },
+  {
+    id: 5,
+    text: "Why do you look so beautiful everyday?",
+    answer: "because you're born that way",
+    options: ["because you're my gf", "because you're born that way"],
+  },
+  {
+    id: 6,
+    text: "What is my favourite word that I say everyday?",
+    answer: "Amira",
+    options: ["Amira", "darsti rahi tsatar"],
+  },
+  {
+    id: 7,
+    text: "Legends say that you are the goddess of beauty, is this true?",
+    answer: "Obviously",
+    options: ["Yes", "Obviously"],
+  },
+  {
+    id: 8,
+    text: "Do you secretly love my lame jokes?",
+    answer: "Yes",
+    options: ["Yes", "No"],
+  },
+  {
+    id: 9,
+    text: "When is the big day going to be?",
+    answer: "4 years from now",
+    options: ["4 years from now", "as soon as we get caught"],
+  },
+  {
+    id: 10,
+    text: "Will you swear to never leave my side ever?",
+    answer: "Yes i swear",
+    options: ["Yes i swear", "Yes again because the is no other answer to this question"],
+  },
 ];
 
 function normalizeAnswer(text: string) {
@@ -239,7 +275,7 @@ export default function App() {
             className="w-full max-w-md z-10"
           >
             {/* Progress indicator */}
-            <div className="flex justify-center gap-3 mb-8">
+            <div className="flex flex-wrap justify-center gap-x-2 gap-y-2 mb-8 px-2">
               {QUESTIONS.map((_, idx) => (
                 <div key={idx} className="relative">
                   {idx < currentQuestionIndex ? (
@@ -248,10 +284,10 @@ export default function App() {
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     >
-                      <FilledStarIcon className="w-6 h-6 text-secondary" />
+                      <FilledStarIcon className="w-4 h-4 sm:w-5 sm:h-5 text-secondary" />
                     </motion.div>
                   ) : (
-                    <StarIcon className="w-6 h-6 text-black/10" />
+                    <StarIcon className="w-4 h-4 sm:w-5 sm:h-5 text-black/10" />
                   )}
                 </div>
               ))}
